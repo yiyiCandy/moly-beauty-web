@@ -40,8 +40,8 @@ export function generatePrompt(
   let compressed = false;
   const compressionSteps: string[] = [];
 
-  if (charCount > 1500) {
-    const result = compressPrompt(promptPack, 1500);
+  if (charCount > 2000) {
+    const result = compressPrompt(promptPack, 2000);
     promptPack = result.compressed;
     charCount = promptPack.length;
     compressed = true;
@@ -68,7 +68,7 @@ function buildOutline(
   N: number
 ): PromptOutline {
   // Extract performance core from style
-  const performanceCore = extractPerformanceCore(style);
+  const performanceCore = extractPerformanceCore(style, scene);
 
   // Generate shot list
   const shots = generateShotList(style, look, scene, props, N);
@@ -144,19 +144,19 @@ function buildStableAnchorZone(
   parts.push(`scene=${scene.name}，${scene.description}`);
 
   // state (performance core)
-  const state = extractPerformanceCore(style);
+  const state = extractPerformanceCore(style, scene);
   parts.push(`state=${state}`);
 
   // tone (extract from immutableRules)
-  const tone = extractTone(style);
+  const tone = extractTone(style, scene);
   parts.push(`tone=${tone}`);
 
   // finish
-  const finish = extractFinish(style);
+  const finish = extractFinish(style, scene);
   parts.push(`finish=${finish}`);
 
   // negative
-  const negative = extractNegative(style);
+  const negative = extractNegative(style, scene);
   parts.push(`负面=${negative}`);
 
   return parts.join('；');
@@ -193,7 +193,11 @@ function extractMakeup(style: StyleData): string {
 /**
  * Extract tone from immutableRules
  */
-function extractTone(style: StyleData): string {
+function extractTone(style: StyleData, scene?: Scene): string {
+  if (scene?.visualMode === 'snapshot' && style.snapshotOverrides?.tone) {
+    return style.snapshotOverrides.tone;
+  }
+
   const toneRule = style.immutableRules.find(rule =>
     rule.includes('色调') || rule.includes('胶片') || rule.includes('光')
   );
@@ -217,7 +221,11 @@ function extractTone(style: StyleData): string {
 /**
  * Extract finish from style
  */
-function extractFinish(style: StyleData): string {
+function extractFinish(style: StyleData, scene?: Scene): string {
+  if (scene?.visualMode === 'snapshot' && style.snapshotOverrides?.camera) {
+    return style.snapshotOverrides.camera.body + " " + style.snapshotOverrides.camera.artifacts.join(' / ');
+  }
+
   const artifacts = style.camera.artifacts.slice(0, 2).join('+');
   return artifacts ? `真实肤质+${artifacts}` : '真实肤质纹理';
 }
@@ -225,8 +233,15 @@ function extractFinish(style: StyleData): string {
 /**
  * Extract negative constraints
  */
-function extractNegative(style: StyleData): string {
+function extractNegative(style: StyleData, scene?: Scene): string {
   const negatives: string[] = [];
+
+  if (scene?.visualMode === 'snapshot' && style.snapshotOverrides?.antiPatternOverride) {
+    negatives.push(style.snapshotOverrides.antiPatternOverride);
+  } else {
+    // 辐射到所有风格：禁止一切影楼感和夸张的肢体动作
+    negatives.push('禁止任何摆拍感、模特感。禁止夸张张开双臂、禁止双臂大张大合、禁止跳跃等影楼感动作，手部必须克制自然。自然真实视觉风格，极度生活化');
+  }
 
   // Check for text prohibition
   if (style.immutableRules.some(r => r.includes('不允许') && r.includes('字'))) {
@@ -242,7 +257,11 @@ function extractNegative(style: StyleData): string {
 /**
  * Extract performance core state
  */
-function extractPerformanceCore(style: StyleData): string {
+function extractPerformanceCore(style: StyleData, scene?: Scene): string {
+  if (scene?.visualMode === 'snapshot' && style.snapshotOverrides?.state) {
+    return style.snapshotOverrides.state;
+  }
+
   if (style.performanceState && style.performanceState.length > 0) {
     // Extract the base state description
     const baseState = style.performanceState[0];
@@ -266,16 +285,8 @@ function getLookGarment(look: Look): string {
   return '衣摆';
 }
 
-function getLookDetail(look: Look): string {
-  if (look.description.includes('亚麻裤')) return '亚麻裤';
-  if (look.description.includes('领结')) return '领结';
-  if (look.description.includes('丝巾')) return '丝巾';
-  if (look.description.includes('项链')) return '项链边缘';
-  return '衣料';
-}
-
 function getSceneBoundary(scene: Scene): string {
-  const keywords = ['铁道口栏杆', '铁道口', '斑马线', '电线杆', '铁丝网', '天台边缘', '贩卖机', '绣球花丛', '花道', '花丛', '木质长椅', '石阶', '防波堤', '堤坝', '布帘', '玻璃窗', '路沿', '庭院墙角', '白墙', '街道'];
+  const keywords = ['铁道口栏杆', '铁道口', '斑马线', '电线杆', '铁丝网', '天台边缘', '贩卖机', '绣球花丛', '花道', '花丛', '木质长椅', '石阶', '防波堤', '堤坝', '布帘', '玻璃窗', '路沿', '庭院墙角', '白墙', '街道', '珊瑚沙滩', '石墙', '草坡', '田野'];
   for (const kw of keywords) {
     if (scene.description.includes(kw)) return kw;
   }
@@ -283,7 +294,7 @@ function getSceneBoundary(scene: Scene): string {
 }
 
 function getSceneBackground(scene: Scene): string {
-  const keywords = ['蔚蓝大海', '大海', '海面', '蓝天白云', '天空', '城市远处', '街道远处', '街道', '树冠漏光', '树影', '树冠', '窄巷', '花道远处', '绿意', '留白'];
+  const keywords = ['蔚蓝大海', '大海', '海面', '蓝天白云', '天空', '城市远处', '街道远处', '街道', '树冠漏光', '树影', '树冠', '窄巷', '花道远处', '绿意', '留白', '沙滩', '悬崖', '日出峰'];
   for (const kw of keywords) {
     if (scene.description.includes(kw)) return kw;
   }
@@ -376,13 +387,15 @@ function buildRelationLine2(prop: Prop | null, isSecondary: boolean = false): st
   return `${verb}${cleanName}，${action}，嘴唇轻放松`;
 }
 
-function getEndingLine(style: StyleData, light: string, bg: string): string {
+function getEndingLine(style: StyleData, light: string, bg: string, scene?: Scene): string {
   if (style.id === '01') {
     return `极近景正面特写，灿烂笑容眼角弯弯，${light}落在脸上，发丝被风带起，背景虚化为${bg}`;
   } else if (style.id === '02') {
     return `极近景正面特写，灿烂笑容眼角弯弯，${light}落在脸上，海风吹乱碎发，背景虚化为${bg}`;
   } else if (style.id === '03') {
     return `极近景半侧脸特写，视线垂落，神态极致克制松弛，${light}落在脸侧勾勒出清晰的明暗颌骨，无情绪，背景深邃融入暗部`;
+  } else if (style.id === '08' && scene?.visualMode === 'snapshot') {
+    return `极近景正面特写，灿烂开心的露齿大笑，零修图真实质感，${light}直射在脸上导致轻微过曝，背景虚化为${bg}`;
   }
   return `极近景正面特写，自然微笑着，${light}落在脸上，背景虚化为${bg}`;
 }
@@ -419,37 +432,62 @@ function getDynamicPose(styleId: string, type: 'motion' | 'low_angle' | 'close_u
       peeping: ['融入了昏暗的背景中，只有一截轮廓', '在光影的边缘静默，不发一语', '像古典画作中的人物一样沉静', '低头沉思，完全沉浸在自己的世界里'],
       over_shoulder: ['背脊挺直，但肩膀线条柔和，极为从容', '带着隐士般的淡然，背对镜头不为所动', '站姿有极强的雕塑感和稳定感'],
       full_body: ['极致安定的站立姿态，双臂自然垂落，如同一尊雕塑', '稳稳立于地面上，肩颈完全放松，展现极强的秩序感', '安静地端坐在空间内，姿态极具对称的美感', '侧身站立，留给镜头一个修长克制的极简剪影']
+    },
+    '08_snapshot': {
+      motion: ['步伐轻盈地走过，双手背在身后', '微侧着身子，像是在倾听画外音', '正随意地漫步，双臂自然垂在身侧', '身体微微前倾，带着轻盈的动态感'],
+      low_angle: ['低头看向镜头，露出清爽自然的笑容', '发丝被海风吹乱，单手扶着被风吹跑的头发', '随性地单手遮阳，眼神明亮开心', '表情极度自然，带着温柔的笑意'],
+      close_up: ['灿烂自然的露齿笑，眼角弯弯', '表情生动，像是在和熟人日常聊天', '非常真实的喜悦瞬间，完全没有摆拍感', '鼻翼微皱，笑得毫无防备'],
+      high_angle: ['十分随意地坐在地上，双手抱住膝盖', '几乎要躺下的放松姿势，双手撑在身后', '毫无形象包袱地蹲着，双手交叠', '以一种极其舒服随性的姿态坐着，十分惬意'],
+      peeping: ['正在和看不见的朋友随性互动，笑颜如花', '完全没注意到镜头，手部动作克制放松', '一边走路一边回头，手臂自然摆动', '正专注于某一事物，面带明媚的微笑'],
+      over_shoulder: ['转头回望的同时露出明媚的笑容', '极为放松的肩颈线条，甚至有些随意的歪斜', '回头开玩笑，双手乖巧地放在身前'],
+      full_body: ['双腿随意站立，单手插兜，毫无模特感', '以一种极其日常的游客姿态站立，双手交握在身前', '双手背在身后，笑得极其灿烂', '不顾构图的随性站姿，完全融入度假氛围']
     }
   };
+
+  if (styleId.endsWith('_snapshot')) {
+    styleId = '08_snapshot';
+  }
 
   const pool = pools[styleId] || pools['01'];
   const options = pool[type] || pools['01'][type];
   return getRandomItem(options);
 }
 
-function getOutfitAwareHandAction(look: Look, boundary: string): string {
+function getOutfitAwareHandAction(look: Look, boundary: string, isSnapshot?: boolean): string {
   const actions: string[] = [];
   
+  // 1. Hand props or bags
   if (look.carry) {
     actions.push(`手自然地抓着${look.carry}的背带`, `单手拎着${look.carry}`);
   }
-  if (look.hair) {
-    actions.push(`抬手轻轻碰了一下头上的${look.hair}`, `手指正整理着${look.hair}的边缘`);
-  }
+  
+  // 2. Boundary interactions
   if (boundary.includes('栏杆') || boundary.includes('墙') || boundary.includes('铁网') || boundary.includes('窗')) {
     actions.push(`单手闲散地搭在旁边的${boundary}上`, `指尖漫不经心地划过面前的${boundary}`);
   }
   
-  if (actions.length > 0) {
-    return getRandomItem(actions);
+  // 3. Add snapshot dynamic poses to the pool (if applicable)
+  if (isSnapshot) {
+    actions.push(
+      '单手自然地撩了一下耳边的碎发',
+      '两手随意地交叠在身前或兜肚',
+      '单手随意地叉腰，姿态活泼',
+      '双手背在身后，像是在轻松散步',
+      '一只手插进裤兜，另一只手自然垂下',
+      '单手举起像是在开心地打招呼',
+      '随意地将手搭在脖颈侧边'
+    );
+  } else {
+    // 4. Fallback default poses for non-snapshot
+    actions.push(
+      '双手插进口袋中，肩膀微耸',
+      '单手不经意地抬起理了理耳边的发丝',
+      '手指交叠在身前，姿态闲散',
+      '单手手臂随意地撑在身侧'
+    );
   }
   
-  return getRandomItem([
-    '双手插进口袋中，肩膀微耸',
-    '单手不经意地抬起理了理耳边的发丝',
-    '手指交叠在身前，姿态闲散',
-    '单手手臂随意地撑在身侧'
-  ]);
+  return getRandomItem(actions);
 }
 
 /**
@@ -468,73 +506,76 @@ function generateShotList(
   const light = getSceneLight(scene);
   const prop1 = props.length > 0 ? props[0] : null;
   const prop2 = props.length > 1 ? props[1] : (props.length > 0 ? props[0] : null);
-
   const hasWind = style.id !== '03';
+  const isSnapshot = scene.visualMode === 'snapshot';
+  const poseStyleId = isSnapshot ? `${style.id}_snapshot` : style.id;
+  const framingOverride = isSnapshot && style.snapshotOverrides?.framingOverride ? `构图注意：${style.snapshotOverrides.framingOverride}` : '';
+  const closeupOverride = isSnapshot && style.snapshotOverrides?.closeupOverride ? `特写注意：${style.snapshotOverrides.closeupOverride}` : '';
 
   const arc10 = [
     { 
       role: '开场', framing: '大广角/远景', 
       title: '环境全景',
       desc: '极宽阔视野，人在画面中极小',
-      line2: `35mm大广角远景（35mm wide-angle），${boundary}和${bg}占据大面积留白，人物在画面边缘占比极小，${garment}${hasWind ? '被风轻带起' : '在光影中显出质感'}${look.feet ? `，穿${look.feet}` : ''}`
+      line2: `${framingOverride}35mm大广角远景（35mm wide-angle），${boundary}和${bg}占据大面积留白，人物在画面边缘占比极小，${garment}${hasWind ? '被风轻带起' : '在光影中显出质感'}${look.feet ? `，穿${look.feet}` : ''}`
     },
     { 
       role: '抓拍', framing: '中景抓拍', 
       title: '动感抓拍',
       desc: '带有不经意的动态感与行进感',
-      line2: `50mm标准镜头抓拍视角，经过${boundary}，${getDynamicPose(style.id, 'motion')}，${hasWind ? '风吹起衣摆，画面带有极轻微的动感模糊' : '光线勾勒出衣物走动时的动态感'}`
+      line2: `${framingOverride}50mm标准镜头抓拍视角，经过${boundary}，${getDynamicPose(poseStyleId, 'motion')}，${hasWind ? '风吹起衣摆，画面带有极轻微的动感模糊' : '光线勾勒出衣物走动时的动态感'}`
     },
     { 
       role: '仰拍', framing: '低角度仰拍', 
       title: '仰拍半身',
       desc: '利用天空或高点做背景，压低视平线',
-      line2: `摄影师从低角度仰拍（Low angle shot），留出大量上方空间，${garment}在逆光或侧逆光里有极强的透光层次，人物${getDynamicPose(style.id, 'low_angle')}`
+      line2: `${framingOverride}摄影师从低角度仰拍（Low angle shot），留出大量上方空间，${garment}在逆光或侧逆光里有极强的透光层次，人物${getDynamicPose(poseStyleId, 'low_angle')}`
     },
     { 
       role: '关系1', framing: '过肩/半身', 
       title: prop1 ? `道具·${extractPropCoreName(prop1.name)}` : '过肩半身',
       desc: '与主道具互动或背影过肩',
       line2: prop1 
-        ? buildRelationLine2(prop1) 
-        : `从人物侧后方过肩拍摄（Over-the-shoulder），${getOutfitAwareHandAction(look, boundary)}，${getDynamicPose(style.id, 'over_shoulder')}`
+        ? `${framingOverride}${buildRelationLine2(prop1)}` 
+        : `${framingOverride}从人物侧后方过肩拍摄（Over-the-shoulder），${getOutfitAwareHandAction(look, boundary, isSnapshot)}，${getDynamicPose(poseStyleId, 'over_shoulder')}`
     },
     { 
       role: '特写', framing: '极近景', 
       title: '脸部特写',
       desc: '五官特征与光影对撞',
-      line2: `85mm长焦镜头（85mm telephoto, strong bokeh），脸侧到肩颈，${hasWind ? '轻风吹过' : '在漫射光下'}刚转头停住，${light}明确落在脸庞形成明暗交界立体感，${getDynamicPose(style.id, 'close_up')}`
+      line2: `${closeupOverride}85mm长焦镜头（85mm telephoto, strong bokeh），脸侧到肩颈，${hasWind ? '轻风吹过' : '在漫射光下'}刚转头停住，${light}明确落在脸庞形成明暗交界立体感，${getDynamicPose(poseStyleId, 'close_up')}`
     },
     { 
       role: '全身', framing: '全身人像', 
       title: '完整穿搭',
       desc: '展现Outfit与环境的立面关系',
-      line2: `标准全身人像构图（Full-body portrait），机位平视，展现完整身型比例，${look.feet ? `重点露出${look.feet}，` : ''}${garment}整体轮廓清晰，人物${getDynamicPose(style.id, 'full_body')}`
+      line2: `${framingOverride}标准全身人像构图（Full-body portrait），机位平视，展现完整身型比例，${look.feet ? `重点露出${look.feet}，` : ''}${garment}整体轮廓清晰，人物${getDynamicPose(poseStyleId, 'full_body')}`
     },
     { 
       role: '俯拍', framing: '极度偏置俯拍', 
       title: '极度留白视角',
       desc: '高角度往下拍，破坏性排版留白',
-      line2: `极度偏置的留白构图（Extreme negative space），摄影师从高处往下俯拍（High-angle shot），人物被挤压在下方${boundary}的角落，${getDynamicPose(style.id, 'high_angle')}`
+      line2: `${framingOverride}极度偏置的留白构图（Extreme negative space），摄影师从高处往下俯拍（High-angle shot），人物被挤压在下方${boundary}的角落，${getDynamicPose(poseStyleId, 'high_angle')}`
     },
     { 
       role: '窥视', framing: '前景极度虚化', 
       title: '深景深窥视',
       desc: '利用环境产生虚化遮挡',
-      line2: `135mm长焦镜头躲在暗处，利用${boundary}产生强烈的虚化前景遮挡（Foreground bokeh），透过缝隙看过去，人物${getDynamicPose(style.id, 'peeping')}`
+      line2: `${framingOverride}135mm长焦镜头躲在暗处，利用${boundary}产生强烈的虚化前景遮挡（Foreground bokeh），透过缝隙看过去，人物${getDynamicPose(poseStyleId, 'peeping')}`
     },
     { 
       role: '关系2', framing: '中近景', 
       title: prop2 ? `道具·${extractPropCoreName(prop2.name)}` : '肢体语言',
       desc: '与副道具互动或细腻动作',
       line2: prop2 && props.length > 1 
-        ? buildRelationLine2(prop2, true) 
-        : `中近景，${getOutfitAwareHandAction(look, boundary)}，${hasWind ? '微风吹起碎发，' : ''}手背轻触脸庞，眼神静静看向${bg}方向`
+        ? `${framingOverride}${buildRelationLine2(prop2, true)}` 
+        : `${framingOverride}中近景，${getOutfitAwareHandAction(look, boundary, isSnapshot)}，${hasWind ? '微风吹起碎发，' : ''}手背轻触脸庞，眼神静静看向${bg}方向，${getDynamicPose(poseStyleId, 'close_up')}`
     },
     { 
       role: '结束', framing: '极近景定格', 
       title: '视觉终点',
       desc: '情绪收束，高光时刻',
-      line2: getEndingLine(style, light, bg)
+      line2: getEndingLine(style, light, bg, scene)
     }
   ];
 

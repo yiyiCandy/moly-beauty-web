@@ -21,6 +21,19 @@ export interface StyleData {
   longSequenceShots: string[];
   shotRoleHints: string[];
   shotRoleTemplates: ShotRoleTemplate[];
+  snapshotOverrides?: SnapshotOverrides;
+}
+
+export interface SnapshotOverrides {
+  camera: {
+    body: string;
+    artifacts: string[];
+  };
+  state: string;
+  tone: string;
+  framingOverride: string;
+  closeupOverride: string;
+  antiPatternOverride: string;
 }
 
 export interface Look {
@@ -36,6 +49,7 @@ export interface Scene {
   id: number;
   name: string;
   description: string;
+  visualMode?: 'default' | 'snapshot';
 }
 
 export interface Prop {

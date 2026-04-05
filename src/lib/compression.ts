@@ -8,7 +8,7 @@ export interface CompressionResult {
   steps: string[];
 }
 
-export function compressPrompt(prompt: string, target: number = 1500): CompressionResult {
+export function compressPrompt(prompt: string, target: number = 2000): CompressionResult {
   let current = prompt;
   const steps: string[] = [];
 
@@ -86,21 +86,8 @@ function removeTextureTech(text: string): string {
 }
 
 function truncateAtPunctuation(text: string): string {
-  // Truncate shot line2 at punctuation marks
-  const lines = text.split('\n');
-  const compressed = lines.map(line => {
-    if (line.startsWith('#')) return line; // Keep shot titles
-    if (line.includes('；')) return line; // Keep anchor zone
-
-    // For shot line2, keep only first 2-3 clauses
-    const parts = line.split('，');
-    if (parts.length > 3) {
-      return parts.slice(0, 3).join('，');
-    }
-    return line;
-  });
-
-  return compressed.join('\n');
+  // Truncate disabled to prevent destroying snapshot overrides
+  return text;
 }
 
 function weakenVibe(text: string): string {

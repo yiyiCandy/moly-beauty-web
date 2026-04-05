@@ -93,6 +93,13 @@
       "name": "白色叠穿",
       "description": "白色oversized 衬衫外搭白色吊带裙（White layering），展现层次感。",
       "hair": "低位松散双麻花辫，辫子很松，碎发很多，慵懒自然"
+    },
+    {
+      "id": 13,
+      "name": "森系海滩拼接",
+      "description": "天蓝色薄款针织开衫（Light blue thin knit cardigan），内搭米白色复古蕾丝上衣（Vintage lace top），下搭极具森系风格的拼接褶皱大摆长裙（Patchwork pleated maxi skirt，由暗色格纹、米色褶皱布料和复古花纹拼接而成）。脖子上叠戴两根黑棕色复古皮绳项链（Layered leather cord necklaces）。",
+      "hair": "韩系慵懒低盘发（Messy low bun），几缕被清爽海风吹乱的碎发贴在脸侧",
+      "accessories": "白色鸭舌帽（White baseball cap）+ 黑色墨镜（Black sunglasses）"
     }
   ],
   "scenes": [
@@ -155,6 +162,30 @@
       "id": 12,
       "name": "新山公园樱花河道",
       "description": "新山公园樱花河道（Shinsan Park Cherry Stream），樱花树沿清浅溪流两侧排列，粉色花瓣飘落水面，背景是济州岛绿色山峦。"
+    },
+    {
+      "id": 13,
+      "name": "白沙滩游客快照",
+      "description": "济州岛阳光明媚的白沙滩（White sand beach），清透的蓝色渐变海水，远处的黑色礁石和三三两两的游客。夏日海边强烈的自然直射阳光，场景光线极其明亮刺眼。绝对真实生活化场景，场景物品材质真实化。",
+      "visualMode": "snapshot"
+    },
+    {
+      "id": 14,
+      "name": "济州传统市场",
+      "description": "济州东门传统市场（Dongmun Traditional Market），色彩鲜艳的水果摊、海鲜干货、济州柑橘堆成小山，头顶彩色遮阳篷，周围是熙熙攘攘的游客和摊主，空气中弥漫着烤橘子和黑猪肉串的香气。真实热闹的市井生活场景。",
+      "visualMode": "snapshot"
+    },
+    {
+      "id": 15,
+      "name": "牛岛环岛骑行",
+      "description": "牛岛（Udo Island）环海骑行路，一侧是翡翠色的海水和白色珊瑚沙滩，另一侧是低矮的石墙和绿色田野。骑着彩色电动自行车或复古单车，海风猛烈，阳光直射，头发完全被风吹乱。真实的骑行度假场景。",
+      "visualMode": "snapshot"
+    },
+    {
+      "id": 16,
+      "name": "涉地可支海边草坡",
+      "description": "涉地可支（Seopjikoji）开阔的绿色草坡，草地一直延伸到悬崖边缘与蔚蓝大海交汇，远处可见城山日出峰的轮廓。强烈的阳光和猛烈的海风，草地被风吹得倒伏，极其开阔自由的场景。",
+      "visualMode": "snapshot"
     }
   ],
   "props": [
@@ -207,6 +238,21 @@
       "id": 10,
       "name": "济州岛特色石头（Dol hareubang 周边）",
       "description": "济州岛特色石头（Dol hareubang 周边），小巧可爱的装饰品。"
+    },
+    {
+      "id": 11,
+      "name": "白色鸭舌帽（White baseball cap）",
+      "description": "白色鸭舌帽（White baseball cap），休闲活力的度假单品。"
+    },
+    {
+      "id": 12,
+      "name": "黑色墨镜（Black sunglasses）",
+      "description": "黑色墨镜（Black sunglasses），夏日阳光下的必备单品。"
+    },
+    {
+      "id": 13,
+      "name": "黑棕色复古皮绳项链（Layered leather cord necklaces）",
+      "description": "两根黑棕色复古皮绳项链叠戴（Layered leather cord necklaces），复古随性。"
     }
   ],
   "shotLibrary": [],
@@ -234,6 +280,19 @@
     "禁止把局部页写成单纯\"切头部的韩系广告物料\"；局部页必须真的是材质 / 接触页。",
     "结束页不要强制切到 Golden Hour 或浓烈夕阳；仍在同一组柔和自然光逻辑内收束。"
   ],
+  "snapshotOverrides": {
+    "camera": {
+      "body": "Canon EOS R5, 50mm定焦镜头, f/1.8光圈, ISO 100。超写实（hyperrealistic），可见毛孔等自然瑕疵，零修图，真人质感，皮肤质感更真实，自然光优先，真实阴影",
+      "artifacts": [
+        "35mm胶片颗粒 / 轻微暗角 / 边缘轻微失焦 / 色彩清新明亮 / 浅景深（人脸为清晰焦点，肢体及环境渐进虚化）/ 强光导致的面部和衣服局部过曝"
+      ]
+    },
+    "state": "极度自然放松、明媚愉悦、旅游快照感。肢体语言松弛但动作幅度收敛，手臂自然下垂或贴靠躯干，姿态毫无摆拍感，仿佛正在和朋友日常聊天开玩笑。",
+    "tone": "自然真实视觉风格，场景光线极其明亮刺眼，夏日海边强烈自然直射阳光，色彩清新明亮。",
+    "framingOverride": "允许构图歪斜毫无设计感（典型的游客照视角）；随手一拍的快照效果，极其平凡无奇且刻意的平庸感，仿佛拿手机在旅途中不经意间拍下的开心瞬间。浅景深处理：人脸为清晰焦点，人物肢体及环境有合理的渐进虚化效果。",
+    "closeupOverride": "允许灿烂自然的露齿大笑，笑得非常灿烂自然，露出洁白的牙齿。皮肤呈现真实状态，真人感，真实发丝飞扬，可见毛孔等自然瑕疵，零修图质感。实拍，真实。",
+    "antiPatternOverride": "禁止任何摆拍感、模特感、杂志感。绝对禁止张开双臂、禁止夸张挥手、禁止双臂大张大合、禁止跳跃等影楼感游客动作，手部必须克制。必须是日常状态的野生快照，非摆拍，自然真实视觉风格。"
+  },
   "performanceState": [],
   "shotStateHints": [],
   "longSequenceShots": [],

@@ -94,7 +94,9 @@ export default function ConfigPanel() {
         >
           <option value="">选择场景...</option>
           {selectedStyle.scenes.map((sc) => (
-            <option key={sc.id} value={sc.id}>{sc.name}</option>
+            <option key={sc.id} value={sc.id}>
+              {sc.visualMode === 'snapshot' ? `📸 ${sc.name}` : sc.name}
+            </option>
           ))}
         </select>
       </div>
